@@ -1,0 +1,3427 @@
+<!DOCTYPE html>
+<!--
+    Kubernetes YAML Structure - Interactive Mindmap
+    
+    Developed by: DK (Duksh Kumar Koonjoobeeharry) & Claude (Anthropic)
+    Purpose: K8s Certification Preparation Tool for Kubestronaut Journey
+    Created: November 2024
+    
+    This interactive mindmap was created as a comprehensive study tool for 
+    Kubernetes certification preparation, supporting all three main certifications:
+    - CKAD (Certified Kubernetes Application Developer)
+    - CKA (Certified Kubernetes Administrator)
+    - CKS (Certified Kubernetes Security Specialist)
+    
+    Part of the journey towards achieving Golden Kubestronaut status.
+    
+    Features:
+    - Dual-view layout (Vertical & Horizontal)
+    - Complete K8s YAML structure reference
+    - Interactive expand/collapse functionality
+    - Search capability with auto-scroll
+    - Certification-specific filtering (CKAD/CKA/CKS)
+    - Official Kubernetes documentation integration
+    - Code examples and reference links
+    - Dark mode support
+    - Keyboard shortcuts
+    - Responsive design
+    
+    © 2024 - For educational and certification preparation purposes
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kubernetes YAML Structure - Interactive Mindmap</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: #333;
+            padding-top: 200px; /* Increased space for fixed header */
+        }
+
+        .container {
+            max-width: 100%;
+            width: 95%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-top: 20px; /* Additional top margin */
+        }
+
+        /* Floating Utility Panel */
+        .utility-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 1000;
+            padding: 15px 20px;
+            border-bottom: 3px solid #326ce5;
+        }
+
+        .utility-panel-content {
+            max-width: 100%;
+            width: 95%;
+            margin: 0 auto;
+        }
+
+        .panel-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 8px 0;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            text-align: center;
+            color: #326ce5;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+
+        /* Enhanced Search Box */
+        .search-container {
+            position: relative;
+            flex-grow: 1;
+            max-width: 600px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 12px 45px 12px 20px;
+            font-size: 16px;
+            border: 2px solid #326ce5;
+            border-radius: 25px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-container input:focus {
+            box-shadow: 0 0 0 3px rgba(50, 108, 229, 0.1);
+        }
+
+        body.dark-mode .search-container input:focus {
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #326ce5;
+            pointer-events: none;
+        }
+
+        body.dark-mode .search-icon {
+            color: #4a90e2;
+        }
+
+        .search-results-info {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-top: 5px;
+            font-size: 13px;
+            color: #666;
+            display: none;
+            font-weight: 600;
+        }
+
+        .search-results-info.visible {
+            display: block;
+        }
+
+        body.dark-mode .search-results-info {
+            background-color: #2a2a2a;
+            border-color: #4a90e2;
+            color: #e0e0e0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .search-nav-buttons {
+            display: none;
+            gap: 5px;
+        }
+
+        .search-nav-buttons.visible {
+            display: flex;
+        }
+
+        .search-nav-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 15px;
+            background-color: #326ce5;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .search-nav-btn:hover:not(:disabled) {
+            background-color: #2c5aa0;
+        }
+
+        .search-nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        body.dark-mode .search-nav-btn {
+            background-color: #4a90e2;
+        }
+
+        body.dark-mode .search-nav-btn:hover:not(:disabled) {
+            background-color: #5ba3f5;
+        }
+
+        body.dark-mode .search-nav-btn:disabled {
+            opacity: 0.3;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .search-box input {
+            width: 100%;
+            max-width: 600px;
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #326ce5;
+            border-radius: 25px;
+            outline: none;
+        }
+
+        .tree {
+            margin: 20px 0;
+        }
+
+        .tree-node {
+            margin: 5px 0;
+        }
+
+        .node-content {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 0;
+        }
+
+        .node-content:hover {
+            background-color: #f0f7ff;
+        }
+
+        .toggle {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #326ce5;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .node-label {
+            font-weight: 600;
+            color: #333;
+            flex-grow: 1;
+        }
+
+        .node-description {
+            font-size: 13px;
+            color: #666;
+            margin-left: 5px;
+            font-style: italic;
+        }
+
+        .children {
+            margin-left: 30px;
+            border-left: 2px solid #e0e0e0;
+            padding-left: 15px;
+            display: none;
+        }
+
+        .children.expanded {
+            display: block;
+        }
+
+        .level-0 .node-label {
+            font-size: 20px;
+            color: #326ce5;
+            font-weight: 700;
+        }
+
+        .level-1 .node-label {
+            font-size: 18px;
+            color: #2c5aa0;
+        }
+
+        .level-2 .node-label {
+            font-size: 16px;
+            color: #1e3a5f;
+        }
+
+        .level-3 .node-label {
+            font-size: 14px;
+            color: #444;
+        }
+
+        .level-4 .node-label {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .level-5 .node-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge-required {
+            background-color: #ff4757;
+            color: white;
+        }
+
+        .badge-optional {
+            background-color: #ffa502;
+            color: white;
+        }
+
+        .badge-ckad {
+            background-color: #2ed573;
+            color: white;
+        }
+
+        .badge-cka {
+            background-color: #ffa502;
+            color: white;
+        }
+
+        .badge-cks {
+            background-color: #ff4757;
+            color: white;
+        }
+
+        .kind-section {
+            background: linear-gradient(135deg, #667eea22 0%, #764ba222 100%);
+            border-left: 4px solid #326ce5;
+            padding: 8px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .expand-all, .collapse-all {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            background-color: #326ce5;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .expand-all:hover, .collapse-all:hover {
+            background-color: #2c5aa0;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .view-toggle {
+            display: inline-flex;
+            background-color: #f0f0f0;
+            border-radius: 25px;
+            padding: 4px;
+            margin: 10px 0;
+        }
+
+        .view-toggle button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            background-color: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .view-toggle button.active {
+            background-color: #326ce5;
+            color: white;
+        }
+
+        /* Certification Filter Toggle */
+        .cert-filter {
+            display: inline-flex;
+            background-color: #f0f0f0;
+            border-radius: 25px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .cert-filter button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            background-color: transparent;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .cert-filter button.active {
+            color: white;
+        }
+
+        .cert-filter button.filter-all.active {
+            background-color: #326ce5;
+        }
+
+        .cert-filter button.filter-ckad.active {
+            background-color: #2ed573;
+        }
+
+        .cert-filter button.filter-cka.active {
+            background-color: #ffa502;
+        }
+
+        .cert-filter button.filter-cks.active {
+            background-color: #ff4757;
+        }
+
+        body.dark-mode .cert-filter {
+            background-color: #333;
+        }
+
+        body.dark-mode .cert-filter button {
+            color: #b0b0b0;
+        }
+
+        /* Quick Jump Buttons */
+        .quick-jump {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .quick-jump-btn {
+            padding: 5px 12px;
+            border: 1.5px solid #326ce5;
+            border-radius: 15px;
+            background-color: white;
+            color: #326ce5;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .quick-jump-btn:hover {
+            background-color: #326ce5;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* Dark Mode Toggle */
+        .dark-mode-toggle {
+            padding: 8px 16px;
+            border: 2px solid #326ce5;
+            border-radius: 20px;
+            background-color: white;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .dark-mode-toggle:hover {
+            background-color: #f0f7ff;
+        }
+
+        /* Dark Mode Styles */
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        body.dark-mode .container {
+            background: #1e1e1e;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .utility-panel {
+            background: #2a2a2a;
+            border-bottom-color: #4a90e2;
+        }
+
+        body.dark-mode .node-label {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .node-description {
+            color: #b0b0b0;
+        }
+
+        body.dark-mode .node-content:hover {
+            background-color: #333;
+        }
+
+        body.dark-mode .children {
+            border-left-color: #444;
+        }
+
+        body.dark-mode .info-box {
+            background-color: #2a3f5f;
+            border-left-color: #4a90e2;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .search-container input {
+            background-color: #333;
+            color: #e0e0e0;
+            border-color: #4a90e2;
+        }
+
+        body.dark-mode .search-results-info {
+            background-color: #333;
+            border-color: #444;
+            color: #b0b0b0;
+        }
+
+        body.dark-mode .footer {
+            border-top-color: #444;
+            color: #b0b0b0;
+        }
+
+        body.dark-mode .kind-section {
+            background: linear-gradient(135deg, #667eea33 0%, #764ba233 100%);
+        }
+
+        body.dark-mode .dark-mode-toggle {
+            background-color: #333;
+            color: #e0e0e0;
+            border-color: #4a90e2;
+        }
+
+        body.dark-mode .view-toggle {
+            background-color: #333;
+        }
+
+        body.dark-mode .view-toggle button {
+            color: #b0b0b0;
+        }
+
+        body.dark-mode .view-toggle button.active {
+            background-color: #4a90e2;
+            color: white;
+        }
+
+        body.dark-mode .quick-jump-btn {
+            background-color: #2a2a2a;
+            color: #4a90e2;
+            border-color: #4a90e2;
+        }
+
+        body.dark-mode .quick-jump-btn:hover {
+            background-color: #4a90e2;
+            color: white;
+        }
+
+        body.dark-mode .expand-all,
+        body.dark-mode .collapse-all {
+            background-color: #4a90e2;
+        }
+
+        /* Keyboard Shortcuts Panel */
+        .shortcuts-info {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background: white;
+            border: 2px solid #326ce5;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-size: 12px;
+            max-width: 250px;
+            display: none;
+            z-index: 999;
+        }
+
+        body.dark-mode .shortcuts-info {
+            background: #2a2a2a;
+            color: #e0e0e0;
+            border-color: #4a90e2;
+        }
+
+        .shortcuts-info.visible {
+            display: block;
+        }
+
+        .shortcuts-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #326ce5;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            z-index: 998;
+        }
+
+        .shortcuts-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+
+        body.dark-mode .shortcuts-toggle {
+            background: #4a90e2;
+        }
+
+        .shortcut-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 8px 0;
+            gap: 10px;
+        }
+
+        .shortcut-key {
+            background: #f0f0f0;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: 600;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        body.dark-mode .shortcut-key {
+            background: #444;
+        }
+
+        body.dark-mode .shortcuts-info hr {
+            border-color: #444;
+        }
+
+        body.dark-mode .shortcuts-info .shortcut-desc,
+        body.dark-mode .shortcuts-info div {
+            color: #b0b0b0;
+        }
+
+        /* Node Details Modal */
+        .node-details-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .node-details-modal.visible {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        body.dark-mode .modal-content {
+            background: #1e1e1e;
+            border: 1px solid #4a90e2;
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+            border-radius: 15px 15px 0 0;
+        }
+
+        body.dark-mode .modal-header {
+            background: #1e1e1e;
+            border-bottom-color: #444;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #326ce5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        body.dark-mode .modal-title {
+            color: #4a90e2;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 32px;
+            color: #666;
+            cursor: pointer;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        body.dark-mode .modal-close {
+            color: #b0b0b0;
+        }
+
+        body.dark-mode .modal-close:hover {
+            background: #333;
+            color: #fff;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .detail-section {
+            margin-bottom: 30px;
+        }
+
+        .detail-section h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #326ce5;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        body.dark-mode .detail-section h3 {
+            color: #4a90e2;
+        }
+
+        .detail-section p {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        body.dark-mode .detail-section p {
+            color: #e0e0e0;
+        }
+
+        .code-example {
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        body.dark-mode .code-example {
+            background: #2a2a2a;
+            border-color: #444;
+        }
+
+        .code-example pre {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        body.dark-mode .code-example pre {
+            color: #e0e0e0;
+        }
+
+        .copy-code-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 6px 12px;
+            background: #326ce5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .copy-code-btn:hover {
+            background: #2c5aa0;
+        }
+
+        body.dark-mode .copy-code-btn {
+            background: #4a90e2;
+        }
+
+        .k8s-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #326ce5 0%, #4a90e2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .k8s-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(50, 108, 229, 0.4);
+        }
+
+        body.dark-mode .k8s-link {
+            background: linear-gradient(135deg, #4a90e2 0%, #5ba3f5 100%);
+        }
+
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            background: #326ce5;
+            color: white;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .info-icon:hover {
+            background: #2c5aa0;
+            transform: scale(1.1);
+        }
+
+        body.dark-mode .info-icon {
+            background: #4a90e2;
+        }
+
+        body.dark-mode .info-icon:hover {
+            background: #5ba3f5;
+        }
+
+        .shortcut-desc {
+            flex: 1;
+        }
+
+        /* Breadcrumb Trail */
+        .breadcrumb {
+            position: sticky;
+            top: 160px; /* Adjusted to be below utility panel */
+            background: #fff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 13px;
+            color: #666;
+            z-index: 100;
+            display: none;
+        }
+
+        body.dark-mode .breadcrumb {
+            background: #2a2a2a;
+            color: #b0b0b0;
+        }
+
+        .breadcrumb.visible {
+            display: block;
+        }
+
+        .breadcrumb-item {
+            display: inline;
+            color: #326ce5;
+            font-weight: 600;
+        }
+
+        body.dark-mode .breadcrumb-item {
+            color: #4a90e2;
+        }
+
+        .breadcrumb-separator {
+            margin: 0 5px;
+            color: #999;
+        }
+
+        .code {
+            background-color: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #d63384;
+        }
+
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 10px 15px;
+            margin: 15px 0 10px 0; /* Increased top margin */
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .footer .title {
+            font-weight: 700;
+            color: #326ce5;
+            margin-bottom: 8px;
+        }
+
+        .footer .credits {
+            margin: 5px 0;
+        }
+
+        .footer .badge-kubestronaut {
+            display: inline-block;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #333;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 11px;
+            margin: 5px 0;
+        }
+
+        /* Horizontal Layout Styles */
+        .tree.horizontal {
+            overflow-x: auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        .tree.horizontal .tree-node {
+            display: flex;
+            align-items: flex-start;
+            margin: 0;
+        }
+
+        .tree.horizontal .node-content {
+            min-width: 200px;
+            max-width: 350px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        /* More Content Indicator for Horizontal View */
+        .tree.horizontal .node-content.has-children::after {
+            content: '▶';
+            position: absolute;
+            right: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #326ce5;
+            font-size: 16px;
+            font-weight: bold;
+            animation: pulseRight 2s ease-in-out infinite;
+            opacity: 0.7;
+        }
+
+        .tree.horizontal .node-content.has-children.expanded::after {
+            content: '▼';
+            animation: none;
+            opacity: 0.5;
+        }
+
+        body.dark-mode .tree.horizontal .node-content.has-children::after {
+            color: #4a90e2;
+        }
+
+        /* Pulse animation for the arrow indicator */
+        @keyframes pulseRight {
+            0%, 100% {
+                transform: translateY(-50%) translateX(0);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateY(-50%) translateX(3px);
+                opacity: 1;
+            }
+        }
+
+        /* Horizontal scroll hint overlay */
+        .tree.horizontal::after {
+            content: '';
+            position: sticky;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 60px;
+            background: linear-gradient(to left, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+            z-index: 10;
+            float: right;
+            height: 100%;
+        }
+
+        body.dark-mode .tree.horizontal::after {
+            background: linear-gradient(to left, rgba(30,30,30,0.9) 0%, rgba(30,30,30,0) 100%);
+        }
+
+        /* Scroll hint text for horizontal view */
+        .horizontal-scroll-hint {
+            display: none;
+            position: fixed;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #326ce5;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 999;
+            animation: fadeInOut 3s ease-in-out;
+            pointer-events: none;
+        }
+
+        .tree.horizontal ~ .horizontal-scroll-hint {
+            display: block;
+        }
+
+        body.dark-mode .horizontal-scroll-hint {
+            background: #4a90e2;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            20%, 80% { opacity: 1; }
+        }
+
+        /* Enhanced scrollbar for horizontal view */
+        .tree.horizontal::-webkit-scrollbar {
+            height: 12px;
+        }
+
+        .tree.horizontal::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .tree.horizontal::-webkit-scrollbar-thumb {
+            background: #326ce5;
+            border-radius: 10px;
+        }
+
+        .tree.horizontal::-webkit-scrollbar-thumb:hover {
+            background: #2c5aa0;
+        }
+
+        body.dark-mode .tree.horizontal::-webkit-scrollbar-track {
+            background: #2a2a2a;
+        }
+
+        body.dark-mode .tree.horizontal::-webkit-scrollbar-thumb {
+            background: #4a90e2;
+        }
+
+        .tree.horizontal .node-label,
+        .tree.horizontal .node-description {
+            white-space: normal;
+        }
+
+        .tree.horizontal .children {
+            display: none;  /* Hidden by default in horizontal view */
+            flex-direction: column;
+            margin-left: 40px;
+            margin-top: 0;
+            padding-left: 0;
+            border-left: none;
+            border-top: none;
+            position: relative;
+        }
+
+        .tree.horizontal .children.expanded {
+            display: flex;  /* Show as flex when expanded */
+        }
+
+        .tree.horizontal .children::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e0e0e0;
+        }
+
+        .tree.horizontal .tree-node::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 50%;
+            width: 20px;
+            height: 2px;
+            background-color: #e0e0e0;
+        }
+
+        .tree.horizontal .tree-node {
+            position: relative;
+            margin: 5px 0;
+        }
+
+        .tree.horizontal .toggle {
+            transform: none;
+        }
+
+        /* Vertical Layout (Default) */
+        .tree.vertical .children {
+            display: none;
+        }
+
+        .tree.vertical .children.expanded {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 370px; /* More space for mobile panel with cert filters */
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .container {
+                padding: 15px;
+                width: 98%;
+                border-radius: 10px;
+                margin-top: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .utility-panel {
+                padding: 10px 15px;
+            }
+
+            .utility-panel-content {
+                width: 100%;
+            }
+
+            .panel-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .panel-row h1 {
+                font-size: 1.3em;
+            }
+
+            .search-container {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .search-nav-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .quick-jump {
+                width: 100%;
+            }
+
+            .quick-jump-btn {
+                font-size: 10px;
+                padding: 4px 8px;
+            }
+            
+            .children {
+                margin-left: 15px;
+                padding-left: 10px;
+            }
+
+            .tree.horizontal .node-content {
+                min-width: 150px;
+                max-width: 250px;
+            }
+
+            .tree.horizontal .children {
+                margin-left: 25px;
+            }
+
+            .view-toggle {
+                width: 100%;
+            }
+
+            .view-toggle button {
+                flex: 1;
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+
+            .expand-all, .collapse-all {
+                font-size: 12px;
+                padding: 8px 15px;
+            }
+
+            .dark-mode-toggle {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+
+            .cert-filter {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .cert-filter button {
+                font-size: 11px;
+                padding: 6px 10px;
+            }
+
+            .panel-row span {
+                font-size: 11px;
+            }
+
+            .shortcuts-info {
+                right: 10px;
+                bottom: 80px;
+                max-width: 200px;
+                left: 10px;
+            }
+
+            .shortcuts-toggle {
+                right: 10px;
+                bottom: 10px;
+                width: 45px;
+                height: 45px;
+            }
+
+            .horizontal-scroll-hint {
+                right: 10px;
+                left: 10px;
+                text-align: center;
+                font-size: 12px;
+                padding: 10px 15px;
+            }
+
+            .info-box {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding-top: 410px;
+            }
+
+            .panel-row h1 {
+                font-size: 1.1em;
+            }
+
+            .quick-jump-btn {
+                font-size: 9px;
+                padding: 3px 6px;
+            }
+
+            .cert-filter button {
+                font-size: 10px;
+                padding: 5px 8px;
+            }
+
+            .tree.horizontal .node-content {
+                min-width: 120px;
+                max-width: 200px;
+            }
+
+            .container {
+                margin-top: 5px;
+            }
+
+            .modal-content {
+                max-width: 100%;
+                max-height: 95vh;
+                margin: 10px;
+            }
+
+            .modal-header {
+                padding: 15px 20px;
+            }
+
+            .modal-title {
+                font-size: 18px;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+
+            .detail-section h3 {
+                font-size: 16px;
+            }
+
+            .code-example {
+                padding: 15px;
+                font-size: 12px;
+            }
+
+            .k8s-link {
+                font-size: 13px;
+                padding: 8px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Utility Panel -->
+    <div class="utility-panel">
+        <div class="utility-panel-content">
+            <div class="panel-row">
+                <h1 style="margin: 0; font-size: 1.5em;">⎈ Kubernetes YAML Structure</h1>
+            </div>
+            <div class="panel-row">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="🔍 Search for any field (e.g., 'containers', 'volumes', 'env')..." autocomplete="off">
+                    <span class="search-icon">🔍</span>
+                    <div class="search-results-info" id="searchResultsInfo"></div>
+                </div>
+                <div class="search-nav-buttons" id="searchNavButtons">
+                    <button class="search-nav-btn" id="prevResult" onclick="navigateSearchResults('prev')">◀ Prev</button>
+                    <button class="search-nav-btn" id="nextResult" onclick="navigateSearchResults('next')">Next ▶</button>
+                </div>
+            </div>
+            <div class="panel-row">
+                <div class="view-toggle">
+                    <button id="verticalView" class="active" onclick="switchView('vertical')">⬇️ Vertical</button>
+                    <button id="horizontalView" onclick="switchView('horizontal')">➡️ Horizontal</button>
+                </div>
+                <button class="expand-all" onclick="expandAll()">📖 Expand All</button>
+                <button class="collapse-all" onclick="collapseAll()">📕 Collapse All</button>
+                <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+            </div>
+            <div class="panel-row">
+                <span style="font-weight: 600; color: #326ce5; font-size: 13px; margin-right: 10px;">Filter by Certification:</span>
+                <div class="cert-filter">
+                    <button id="filterAll" class="filter-all active" onclick="filterByCert('all')">All</button>
+                    <button id="filterCKAD" class="filter-ckad" onclick="filterByCert('ckad')">CKAD</button>
+                    <button id="filterCKA" class="filter-cka" onclick="filterByCert('cka')">CKA</button>
+                    <button id="filterCKS" class="filter-cks" onclick="filterByCert('cks')">CKS</button>
+                </div>
+            </div>
+            <div class="quick-jump">
+                <button class="quick-jump-btn" onclick="jumpToResource('Pod')">📦 Pod</button>
+                <button class="quick-jump-btn" onclick="jumpToResource('Deployment')">🚀 Deployment</button>
+                <button class="quick-jump-btn" onclick="jumpToResource('Service')">🌐 Service</button>
+                <button class="quick-jump-btn" onclick="jumpToResource('ConfigMap')">⚙️ ConfigMap</button>
+                <button class="quick-jump-btn" onclick="jumpToResource('Secret')">🔐 Secret</button>
+                <button class="quick-jump-btn" onclick="jumpToResource('Job')">💼 Job</button>
+                <button class="quick-jump-btn" onclick="jumpToResource('Ingress')">🌍 Ingress</button>
+                <button class="quick-jump-btn" onclick="jumpToResource('NetworkPolicy')">🔒 NetworkPolicy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="subtitle">Complete Interactive Reference for CKAD | CKA | CKS Exam Prep</div>
+        
+        <!-- Breadcrumb Trail -->
+        <div class="breadcrumb" id="breadcrumb"></div>
+
+        <div class="info-box">
+            💡 <strong>Pro Tip:</strong> Use <strong>Certification Filters</strong> to focus on specific exam content! Click <strong>ℹ️ icons</strong> to see official K8s documentation, code examples, and reference links. <span class="badge badge-ckad">CKAD</span> = App Developer, <span class="badge badge-cka">CKA</span> = Administrator, <span class="badge badge-cks">CKS</span> = Security Specialist. Press <strong>?</strong> for keyboard shortcuts.
+        </div>
+
+        <div id="tree" class="tree"></div>
+
+        <!-- Horizontal Scroll Hint -->
+        <div class="horizontal-scroll-hint" id="horizontalScrollHint">
+            ← Scroll or click arrows to see more →
+        </div>
+
+        <div class="footer">
+            <div class="title">⎈ Kubernetes YAML Structure Mindmap</div>
+            <div class="credits">
+                Developed by <strong>DK (Duksh Kumar Koonjoobeeharry)</strong> & <strong>Claude (Anthropic)</strong>
+            </div>
+            <div class="credits">
+                Created for CKAD | CKA | CKS Certification Preparation
+            </div>
+            <div>
+                <span class="badge-kubestronaut">🏆 Kubestronaut Journey</span>
+            </div>
+            <div class="credits" style="margin-top: 10px; font-size: 11px; color: #999;">
+                © 2024 - For educational and certification preparation purposes
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Toggle Button -->
+    <button class="shortcuts-toggle" onclick="toggleShortcuts()">⌨️</button>
+
+    <!-- Keyboard Shortcuts Panel -->
+    <div class="shortcuts-info" id="shortcutsInfo">
+        <h3 style="margin-bottom: 10px; color: #326ce5;">⌨️ Keyboard Shortcuts</h3>
+        <div class="shortcut-item">
+            <span class="shortcut-desc">Expand All</span>
+            <span class="shortcut-key">E</span>
+        </div>
+        <div class="shortcut-item">
+            <span class="shortcut-desc">Collapse All</span>
+            <span class="shortcut-key">C</span>
+        </div>
+        <div class="shortcut-item">
+            <span class="shortcut-desc">Toggle View</span>
+            <span class="shortcut-key">V</span>
+        </div>
+        <div class="shortcut-item">
+            <span class="shortcut-desc">Dark Mode</span>
+            <span class="shortcut-key">D</span>
+        </div>
+        <div class="shortcut-item">
+            <span class="shortcut-desc">Focus Search</span>
+            <span class="shortcut-key">/</span>
+        </div>
+        <div class="shortcut-item">
+            <span class="shortcut-desc">Shortcuts</span>
+            <span class="shortcut-key">?</span>
+        </div>
+        <hr style="margin: 10px 0; border: 1px solid #e0e0e0;">
+        <div style="font-size: 11px; font-weight: 600; margin: 8px 0; color: #326ce5;">Cert Filters:</div>
+        <div class="shortcut-item">
+            <span class="shortcut-desc">All</span>
+            <span class="shortcut-key">1</span>
+        </div>
+        <div class="shortcut-item">
+            <span class="shortcut-desc">CKAD</span>
+            <span class="shortcut-key">2</span>
+        </div>
+        <div class="shortcut-item">
+            <span class="shortcut-desc">CKA</span>
+            <span class="shortcut-key">3</span>
+        </div>
+        <div class="shortcut-item">
+            <span class="shortcut-desc">CKS</span>
+            <span class="shortcut-key">4</span>
+        </div>
+        <hr style="margin: 10px 0; border: 1px solid #e0e0e0;">
+        <div style="font-size: 11px; color: #666; margin-top: 8px;">
+            💡 <strong>Horizontal View:</strong><br>
+            Look for pulsing ▶ arrows to find expandable content!<br><br>
+            📘 <strong>Click ℹ️ icons</strong> to see K8s docs, examples, and official links!
+        </div>
+    </div>
+
+    <!-- Node Details Modal -->
+    <div class="node-details-modal" id="nodeDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <span id="modalIcon">📘</span>
+                    <span id="modalTitleText">Node Details</span>
+                </div>
+                <button class="modal-close" onclick="closeNodeDetails()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section" id="descriptionSection">
+                    <h3>📝 Description</h3>
+                    <p id="modalDescription"></p>
+                </div>
+                <div class="detail-section" id="codeSection">
+                    <h3>💻 YAML Example</h3>
+                    <div class="code-example">
+                        <button class="copy-code-btn" onclick="copyCode()">📋 Copy</button>
+                        <pre id="modalCode"></pre>
+                    </div>
+                </div>
+                <div class="detail-section" id="linkSection">
+                    <h3>🔗 Official Documentation</h3>
+                    <a id="modalLink" class="k8s-link" href="#" target="_blank" rel="noopener">
+                        📖 Read on kubernetes.io →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /*
+         * KUBERNETES DOCUMENTATION INTEGRATION
+         * 
+         * To add official K8s documentation to any node, add a 'k8sDocs' object with:
+         * 
+         * k8sDocs: {
+         *     description: "Detailed description from kubernetes.io",
+         *     example: `YAML code example showing how to use this field`,
+         *     link: "https://kubernetes.io/docs/..."
+         * }
+         * 
+         * Example:
+         * { 
+         *     label: "volumes",
+         *     description: "Storage volumes",
+         *     badge: "ckad",
+         *     k8sDocs: {
+         *         description: "Volumes are used to persist data and share files between containers...",
+         *         example: `volumes:
+- name: data
+  emptyDir: {}`,
+         *         link: "https://kubernetes.io/docs/concepts/storage/volumes/"
+         *     }
+         * }
+         * 
+         * An info icon (ℹ) will automatically appear next to nodes with k8sDocs.
+         */
+        
+        const k8sStructure = {
+            label: "Kubernetes YAML Structure",
+            description: "Complete manifest structure for all K8s resources",
+            level: 0,
+            children: [
+                {
+                    label: "apiVersion",
+                    description: "API group and version (e.g., v1, apps/v1, batch/v1)",
+                    badge: "required",
+                    level: 1,
+                    children: [
+                        { label: "v1", description: "Core API resources (Pod, Service, ConfigMap, Secret, PV, PVC, etc.)", level: 2 },
+                        { label: "apps/v1", description: "Application resources (Deployment, StatefulSet, DaemonSet, ReplicaSet)", level: 2 },
+                        { label: "batch/v1", description: "Batch job resources (Job, CronJob)", level: 2 },
+                        { label: "networking.k8s.io/v1", description: "Network resources (Ingress, NetworkPolicy)", level: 2 },
+                        { label: "rbac.authorization.k8s.io/v1", description: "RBAC resources (Role, RoleBinding, ClusterRole, ClusterRoleBinding)", level: 2 },
+                        { label: "autoscaling/v2", description: "Autoscaling resources (HorizontalPodAutoscaler)", level: 2 }
+                    ]
+                },
+                {
+                    label: "kind",
+                    description: "Type of Kubernetes resource to create",
+                    badge: "required",
+                    level: 1,
+                    children: [
+                        { 
+                            label: "Pod", 
+                            description: "Smallest deployable unit", 
+                            badge: "ckad", 
+                            level: 2,
+                            k8sDocs: {
+                                description: "Pods are the smallest deployable units of computing that you can create and manage in Kubernetes. A Pod represents a set of running containers on your cluster. Pods are designed to support co-located (co-scheduled), co-managed helper programs, such as content management systems, file and data loaders, local cache managers, etc.",
+                                example: `apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+  labels:
+    app: nginx
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.14.2
+    ports:
+    - containerPort: 80`,
+                                link: "https://kubernetes.io/docs/concepts/workloads/pods/"
+                            }
+                        },
+                        { 
+                            label: "Deployment", 
+                            description: "Manages ReplicaSets and Pods", 
+                            badge: "ckad", 
+                            level: 2,
+                            k8sDocs: {
+                                description: "A Deployment provides declarative updates for Pods and ReplicaSets. You describe a desired state in a Deployment, and the Deployment Controller changes the actual state to the desired state at a controlled rate. Deployments are ideal for stateless applications.",
+                                example: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.14.2
+        ports:
+        - containerPort: 80`,
+                                link: "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+                            }
+                        },
+                        { 
+                            label: "Service", 
+                            description: "Network service for Pods", 
+                            badge: "ckad", 
+                            level: 2,
+                            k8sDocs: {
+                                description: "An abstract way to expose an application running on a set of Pods as a network service. With Kubernetes you don't need to modify your application to use an unfamiliar service discovery mechanism. Kubernetes gives Pods their own IP addresses and a single DNS name for a set of Pods, and can load-balance across them.",
+                                example: `apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  selector:
+    app: MyApp
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 9376
+  type: ClusterIP`,
+                                link: "https://kubernetes.io/docs/concepts/services-networking/service/"
+                            }
+                        },
+                        { 
+                            label: "ConfigMap", 
+                            description: "Configuration data storage", 
+                            badge: "ckad", 
+                            level: 2,
+                            k8sDocs: {
+                                description: "A ConfigMap is an API object used to store non-confidential data in key-value pairs. Pods can consume ConfigMaps as environment variables, command-line arguments, or as configuration files in a volume. A ConfigMap allows you to decouple environment-specific configuration from your container images.",
+                                example: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: game-config
+data:
+  game.properties: |
+    enemies=aliens
+    lives=3
+  ui.properties: |
+    color.good=purple
+    color.bad=yellow`,
+                                link: "https://kubernetes.io/docs/concepts/configuration/configmap/"
+                            }
+                        },
+                        { 
+                            label: "Secret", 
+                            description: "Sensitive data storage", 
+                            badge: "cks", 
+                            level: 2,
+                            k8sDocs: {
+                                description: "A Secret is an object that contains a small amount of sensitive data such as a password, a token, or a key. Secrets are similar to ConfigMaps but are specifically intended to hold confidential data. By default, Secrets are stored unencrypted in the API server's underlying data store (etcd).",
+                                example: `apiVersion: v1
+kind: Secret
+metadata:
+  name: mysecret
+type: Opaque
+data:
+  username: YWRtaW4=
+  password: MWYyZDFlMmU2N2Rm
+stringData:
+  config.yaml: |
+    apiUrl: "https://my.api.com/api/v1"
+    username: admin`,
+                                link: "https://kubernetes.io/docs/concepts/configuration/secret/"
+                            }
+                        },
+                        { 
+                            label: "Job", 
+                            description: "Run-to-completion workload", 
+                            badge: "ckad", 
+                            level: 2,
+                            k8sDocs: {
+                                description: "A Job creates one or more Pods and will continue to retry execution of the Pods until a specified number of them successfully terminate. As pods successfully complete, the Job tracks the successful completions. When a specified number of successful completions is reached, the task (ie, Job) is complete.",
+                                example: `apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pi
+spec:
+  template:
+    spec:
+      containers:
+      - name: pi
+        image: perl:5.34.0
+        command: ["perl",  "-Mbignum=bpi", "-wle", "print bpi(2000)"]
+      restartPolicy: Never
+  backoffLimit: 4`,
+                                link: "https://kubernetes.io/docs/concepts/workloads/controllers/job/"
+                            }
+                        },
+                        { 
+                            label: "CronJob", 
+                            description: "Scheduled jobs", 
+                            badge: "ckad", 
+                            level: 2,
+                            k8sDocs: {
+                                description: "A CronJob creates Jobs on a repeating schedule. CronJob is meant for performing regular scheduled actions such as backups, report generation, and so on. One CronJob object is like one line of a crontab (cron table) file on a Unix system. It runs a job periodically on a given schedule, written in Cron format.",
+                                example: `apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hello
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: hello
+            image: busybox:1.28
+            command:
+            - /bin/sh
+            - -c
+            - date; echo Hello from the Kubernetes cluster
+          restartPolicy: OnFailure`,
+                                link: "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
+                            }
+                        },
+                        { 
+                            label: "Ingress", 
+                            description: "HTTP/HTTPS routing", 
+                            badge: "ckad", 
+                            level: 2,
+                            k8sDocs: {
+                                description: "An Ingress manages external access to the services in a cluster, typically HTTP. Ingress may provide load balancing, SSL termination and name-based virtual hosting. An Ingress controller is responsible for fulfilling the Ingress, usually with a load balancer.",
+                                example: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: minimal-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: my-service
+            port:
+              number: 80`,
+                                link: "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+                            }
+                        },
+                        { 
+                            label: "NetworkPolicy", 
+                            description: "Network isolation rules", 
+                            badge: "cks", 
+                            level: 2,
+                            k8sDocs: {
+                                description: "NetworkPolicies are an application-centric construct which allow you to specify how a pod is allowed to communicate with various network entities. NetworkPolicies apply to a connection with a pod on one or both ends, and are not relevant to other connections.",
+                                example: `apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: test-network-policy
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      role: db
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              role: frontend
+      ports:
+        - protocol: TCP
+          port: 6379`,
+                                link: "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+                            }
+                        },
+                        { label: "PersistentVolume (PV)", description: "Cluster storage resource", badge: "cka", level: 2 },
+                        { 
+                            label: "PersistentVolumeClaim (PVC)", 
+                            description: "Storage request", 
+                            badge: "ckad", 
+                            level: 2,
+                            k8sDocs: {
+                                description: "A PersistentVolumeClaim (PVC) is a request for storage by a user. It is similar to a Pod. Pods consume node resources and PVCs consume PV resources. Claims can request specific size and access modes (e.g., they can be mounted ReadWriteOnce, ReadOnlyMany or ReadWriteMany).",
+                                example: `apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: myclaim
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 8Gi
+  storageClassName: slow`,
+                                link: "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+                            }
+                        },
+                        { label: "StatefulSet", description: "Stateful applications", badge: "cka", level: 2 },
+                        { label: "DaemonSet", description: "One pod per node", badge: "cka", level: 2 },
+                        { 
+                            label: "ServiceAccount", 
+                            description: "Pod identity", 
+                            badge: "cks", 
+                            level: 2,
+                            k8sDocs: {
+                                description: "A service account provides an identity for processes that run in a Pod, and maps to a ServiceAccount object. When you authenticate to the API server, you identify yourself as a particular user. Kubernetes recognizes the concept of a user, however Kubernetes itself does not have a User API.",
+                                example: `apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: build-robot
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-pod
+spec:
+  serviceAccountName: build-robot
+  containers:
+  - name: nginx
+    image: nginx`,
+                                link: "https://kubernetes.io/docs/concepts/security/service-accounts/"
+                            }
+                        }
+                    ]
+                },
+                {
+                    label: "metadata",
+                    description: "Resource identification and organization",
+                    badge: "required",
+                    level: 1,
+                    children: [
+                        { label: "name", description: "Unique name within namespace", badge: "required", level: 2 },
+                        { label: "namespace", description: "Logical cluster partition (default: 'default')", badge: "ckad", level: 2 },
+                        { 
+                            label: "labels", 
+                            description: "Key-value pairs for organization and selection", 
+                            badge: "ckad",
+                            level: 2,
+                            children: [
+                                { label: "app", description: "Application name", level: 3 },
+                                { label: "tier", description: "Architecture tier (frontend, backend)", level: 3 },
+                                { label: "environment", description: "Deployment environment (dev, staging, prod)", level: 3 },
+                                { label: "version", description: "Application version", level: 3 },
+                                { label: "Custom labels", description: "Any key: value pair you define", level: 3 }
+                            ]
+                        },
+                        { 
+                            label: "annotations", 
+                            description: "Non-identifying metadata (longer text, URLs, configs)", 
+                            level: 2,
+                            children: [
+                                { label: "description", description: "Human-readable description", level: 3 },
+                                { label: "kubectl.kubernetes.io/last-applied-configuration", description: "Last applied config", level: 3 },
+                                { label: "Custom annotations", description: "Tool-specific metadata", level: 3 }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    label: "spec",
+                    description: "Desired state specification - VARIES BY KIND",
+                    badge: "required",
+                    level: 1,
+                    className: "kind-section",
+                    children: [
+                        // POD SPEC
+                        {
+                            label: "📦 Pod Spec",
+                            description: "kind: Pod - Smallest deployable unit",
+                            badge: "ckad",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                {
+                                    label: "containers",
+                                    description: "List of containers in the pod",
+                                    badge: "required",
+                                    level: 3,
+                                    children: [
+                                        { label: "name", description: "Container name (must be unique in pod)", badge: "required", level: 4 },
+                                        { label: "image", description: "Docker image to run", badge: "required", level: 4 },
+                                        { label: "imagePullPolicy", description: "Always | IfNotPresent | Never", level: 4 },
+                                        { 
+                                            label: "command", 
+                                            description: "Entrypoint array (overrides Docker ENTRYPOINT)", 
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                { label: "Example", description: "command: ['/bin/sh']", level: 5 }
+                                            ]
+                                        },
+                                        { 
+                                            label: "args", 
+                                            description: "Arguments to command (overrides Docker CMD)", 
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                { label: "Example", description: "args: ['-c', 'echo hello']", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "ports",
+                                            description: "Ports to expose from container",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                { label: "containerPort", description: "Port number to expose", badge: "required", level: 5 },
+                                                { label: "name", description: "Named port for reference", level: 5 },
+                                                { label: "protocol", description: "TCP (default) | UDP | SCTP", level: 5 },
+                                                { label: "hostPort", description: "Port on host (avoid in production)", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "env",
+                                            description: "Environment variables",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                { label: "name", description: "Environment variable name", badge: "required", level: 5 },
+                                                { label: "value", description: "Direct string value", level: 5 },
+                                                {
+                                                    label: "valueFrom",
+                                                    description: "Source for the value",
+                                                    badge: "ckad",
+                                                    level: 5,
+                                                    children: [
+                                                        {
+                                                            label: "configMapKeyRef",
+                                                            description: "Reference ConfigMap key",
+                                                            badge: "ckad",
+                                                            level: 6,
+                                                            children: [
+                                                                { label: "name", description: "ConfigMap name", level: 7 },
+                                                                { label: "key", description: "Key in ConfigMap", level: 7 }
+                                                            ]
+                                                        },
+                                                        {
+                                                            label: "secretKeyRef",
+                                                            description: "Reference Secret key",
+                                                            badge: "ckad",
+                                                            level: 6,
+                                                            children: [
+                                                                { label: "name", description: "Secret name", level: 7 },
+                                                                { label: "key", description: "Key in Secret", level: 7 }
+                                                            ]
+                                                        },
+                                                        {
+                                                            label: "fieldRef",
+                                                            description: "Reference pod field",
+                                                            level: 6,
+                                                            children: [
+                                                                { label: "fieldPath", description: "metadata.name, metadata.namespace, status.podIP, etc.", level: 7 }
+                                                            ]
+                                                        },
+                                                        {
+                                                            label: "resourceFieldRef",
+                                                            description: "Container resource limit/request",
+                                                            level: 6,
+                                                            children: [
+                                                                { label: "containerName", description: "Container name", level: 7 },
+                                                                { label: "resource", description: "requests.cpu, limits.memory, etc.", level: 7 }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            label: "envFrom",
+                                            description: "Load all keys from ConfigMap/Secret",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                {
+                                                    label: "configMapRef",
+                                                    description: "Load all ConfigMap keys as env vars",
+                                                    level: 5,
+                                                    children: [
+                                                        { label: "name", description: "ConfigMap name", level: 6 }
+                                                    ]
+                                                },
+                                                {
+                                                    label: "secretRef",
+                                                    description: "Load all Secret keys as env vars",
+                                                    level: 5,
+                                                    children: [
+                                                        { label: "name", description: "Secret name", level: 6 }
+                                                    ]
+                                                },
+                                                { label: "prefix", description: "Prefix for env var names", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "volumeMounts",
+                                            description: "Mount volumes into container",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                { label: "name", description: "Volume name (must match volumes[].name)", badge: "required", level: 5 },
+                                                { label: "mountPath", description: "Path in container to mount", badge: "required", level: 5 },
+                                                { label: "subPath", description: "Mount specific file/folder from volume", level: 5 },
+                                                { label: "readOnly", description: "Mount as read-only (default: false)", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "resources",
+                                            description: "CPU and memory limits/requests",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                {
+                                                    label: "requests",
+                                                    description: "Minimum guaranteed resources",
+                                                    badge: "ckad",
+                                                    level: 5,
+                                                    children: [
+                                                        { label: "cpu", description: "CPU units (e.g., '100m', '0.5', '1')", level: 6 },
+                                                        { label: "memory", description: "Memory (e.g., '128Mi', '1Gi')", level: 6 }
+                                                    ]
+                                                },
+                                                {
+                                                    label: "limits",
+                                                    description: "Maximum allowed resources",
+                                                    badge: "ckad",
+                                                    level: 5,
+                                                    children: [
+                                                        { label: "cpu", description: "CPU ceiling (e.g., '500m', '2')", level: 6 },
+                                                        { label: "memory", description: "Memory ceiling (e.g., '256Mi', '2Gi')", level: 6 }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            label: "livenessProbe",
+                                            description: "Check if container is alive (restarts if fails)",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                {
+                                                    label: "httpGet",
+                                                    description: "HTTP GET request",
+                                                    level: 5,
+                                                    children: [
+                                                        { label: "path", description: "URL path to check", level: 6 },
+                                                        { label: "port", description: "Port number or name", level: 6 },
+                                                        { label: "httpHeaders", description: "Custom HTTP headers", level: 6 }
+                                                    ]
+                                                },
+                                                {
+                                                    label: "tcpSocket",
+                                                    description: "TCP connection check",
+                                                    level: 5,
+                                                    children: [
+                                                        { label: "port", description: "Port to connect to", level: 6 }
+                                                    ]
+                                                },
+                                                {
+                                                    label: "exec",
+                                                    description: "Execute command in container",
+                                                    level: 5,
+                                                    children: [
+                                                        { label: "command", description: "Command array to execute", level: 6 }
+                                                    ]
+                                                },
+                                                { label: "initialDelaySeconds", description: "Wait before first probe (default: 0)", level: 5 },
+                                                { label: "periodSeconds", description: "Probe frequency (default: 10)", level: 5 },
+                                                { label: "timeoutSeconds", description: "Probe timeout (default: 1)", level: 5 },
+                                                { label: "successThreshold", description: "Successes to be healthy (default: 1)", level: 5 },
+                                                { label: "failureThreshold", description: "Failures to restart (default: 3)", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "readinessProbe",
+                                            description: "Check if container is ready for traffic (removes from service if fails)",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                { label: "httpGet", description: "Same as livenessProbe", level: 5 },
+                                                { label: "tcpSocket", description: "Same as livenessProbe", level: 5 },
+                                                { label: "exec", description: "Same as livenessProbe", level: 5 },
+                                                { label: "initialDelaySeconds", description: "Wait before first probe", level: 5 },
+                                                { label: "periodSeconds", description: "Probe frequency", level: 5 },
+                                                { label: "timeoutSeconds", description: "Probe timeout", level: 5 },
+                                                { label: "successThreshold", description: "Successes to be ready", level: 5 },
+                                                { label: "failureThreshold", description: "Failures to be not ready", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "startupProbe",
+                                            description: "Check if application has started (for slow-starting containers)",
+                                            level: 4,
+                                            children: [
+                                                { label: "httpGet", description: "Same as livenessProbe", level: 5 },
+                                                { label: "tcpSocket", description: "Same as livenessProbe", level: 5 },
+                                                { label: "exec", description: "Same as livenessProbe", level: 5 },
+                                                { label: "failureThreshold", description: "Can be high (e.g., 30) for slow apps", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "securityContext",
+                                            description: "Container-level security settings",
+                                            badge: "cks",
+                                            level: 4,
+                                            children: [
+                                                { label: "runAsUser", description: "User ID to run as", badge: "cks", level: 5 },
+                                                { label: "runAsGroup", description: "Group ID to run as", badge: "cks", level: 5 },
+                                                { label: "runAsNonRoot", description: "Require non-root user (true/false)", badge: "cks", level: 5 },
+                                                { label: "readOnlyRootFilesystem", description: "Make root filesystem read-only", badge: "cks", level: 5 },
+                                                { label: "allowPrivilegeEscalation", description: "Allow gaining more privileges", badge: "cks", level: 5 },
+                                                {
+                                                    label: "capabilities",
+                                                    description: "Linux capabilities to add/drop",
+                                                    badge: "cks",
+                                                    level: 5,
+                                                    children: [
+                                                        { label: "add", description: "Capabilities to add (e.g., NET_ADMIN)", level: 6 },
+                                                        { label: "drop", description: "Capabilities to remove (e.g., ALL)", level: 6 }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        { label: "lifecycle", description: "Container lifecycle hooks (postStart, preStop)", level: 4 },
+                                        { label: "workingDir", description: "Working directory for the container", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "initContainers",
+                                    description: "Run before main containers (in order, must complete successfully)",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        { label: "Same fields as containers", description: "name, image, command, volumeMounts, etc.", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "volumes",
+                                    description: "Storage volumes available to containers",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        { label: "name", description: "Volume name (referenced in volumeMounts)", badge: "required", level: 4 },
+                                        {
+                                            label: "emptyDir",
+                                            description: "Temporary directory (deleted when pod deleted)",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                { label: "medium", description: "Storage medium: '' (disk) or 'Memory' (tmpfs)", level: 5 },
+                                                { label: "sizeLimit", description: "Max size (e.g., '1Gi')", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "hostPath",
+                                            description: "Mount directory from node (avoid in production)",
+                                            level: 4,
+                                            children: [
+                                                { label: "path", description: "Path on host node", badge: "required", level: 5 },
+                                                { label: "type", description: "DirectoryOrCreate, Directory, FileOrCreate, File, etc.", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "persistentVolumeClaim",
+                                            description: "Reference to PVC for persistent storage",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                { label: "claimName", description: "PVC name", badge: "required", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "configMap",
+                                            description: "Mount ConfigMap as volume",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                { label: "name", description: "ConfigMap name", badge: "required", level: 5 },
+                                                { label: "items", description: "Select specific keys", level: 5 },
+                                                { label: "defaultMode", description: "File permissions (e.g., 0644)", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "secret",
+                                            description: "Mount Secret as volume",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                { label: "secretName", description: "Secret name", badge: "required", level: 5 },
+                                                { label: "items", description: "Select specific keys", level: 5 },
+                                                { label: "defaultMode", description: "File permissions (e.g., 0400)", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "projected",
+                                            description: "Combine multiple volume sources",
+                                            level: 4,
+                                            children: [
+                                                { label: "sources", description: "List of secret, configMap, downwardAPI, serviceAccountToken", level: 5 }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                { label: "restartPolicy", description: "Always (default) | OnFailure | Never", badge: "ckad", level: 3 },
+                                { label: "serviceAccountName", description: "ServiceAccount for pod authentication", badge: "cks", level: 3 },
+                                { label: "nodeName", description: "Manually schedule to specific node", badge: "cka", level: 3 },
+                                {
+                                    label: "nodeSelector",
+                                    description: "Schedule pod to nodes with matching labels",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        { label: "key: value", description: "Label selector (e.g., disktype: ssd)", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "tolerations",
+                                    description: "Allow scheduling on nodes with matching taints",
+                                    badge: "cka",
+                                    level: 3,
+                                    children: [
+                                        { label: "key", description: "Taint key to tolerate", level: 4 },
+                                        { label: "operator", description: "Equal | Exists", level: 4 },
+                                        { label: "value", description: "Taint value (if operator=Equal)", level: 4 },
+                                        { label: "effect", description: "NoSchedule | PreferNoSchedule | NoExecute", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "affinity",
+                                    description: "Advanced scheduling rules",
+                                    badge: "cka",
+                                    level: 3,
+                                    children: [
+                                        { label: "nodeAffinity", description: "Preferred/required node selection", badge: "cka", level: 4 },
+                                        { label: "podAffinity", description: "Schedule near other pods", badge: "cka", level: 4 },
+                                        { label: "podAntiAffinity", description: "Schedule away from other pods", badge: "cka", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "securityContext",
+                                    description: "Pod-level security settings",
+                                    badge: "cks",
+                                    level: 3,
+                                    children: [
+                                        { label: "runAsUser", description: "User ID for all containers", badge: "cks", level: 4 },
+                                        { label: "runAsGroup", description: "Group ID for all containers", badge: "cks", level: 4 },
+                                        { label: "fsGroup", description: "Group ID for volume ownership", badge: "cks", level: 4 },
+                                        { label: "runAsNonRoot", description: "Require non-root user", badge: "cks", level: 4 }
+                                    ]
+                                },
+                                { label: "dnsPolicy", description: "ClusterFirst (default) | Default | None | ClusterFirstWithHostNet", level: 3 },
+                                { label: "hostNetwork", description: "Use host network namespace (default: false)", badge: "cks", level: 3 },
+                                { label: "hostPID", description: "Use host PID namespace", badge: "cks", level: 3 },
+                                { label: "hostname", description: "Pod hostname", level: 3 },
+                                { label: "subdomain", description: "Pod subdomain for DNS", level: 3 }
+                            ]
+                        },
+
+                        // DEPLOYMENT SPEC
+                        {
+                            label: "🚀 Deployment Spec",
+                            description: "kind: Deployment - Manages replicated applications",
+                            badge: "ckad",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                { label: "replicas", description: "Number of pod replicas (default: 1)", badge: "ckad", level: 3 },
+                                {
+                                    label: "selector",
+                                    description: "Label selector for pods managed by this deployment",
+                                    badge: "required",
+                                    level: 3,
+                                    children: [
+                                        {
+                                            label: "matchLabels",
+                                            description: "Key-value pairs to match",
+                                            badge: "ckad",
+                                            level: 4,
+                                            children: [
+                                                { label: "app: myapp", description: "Example label match", level: 5 }
+                                            ]
+                                        },
+                                        { label: "matchExpressions", description: "Advanced label matching (In, NotIn, Exists, DoesNotExist)", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "template",
+                                    description: "Pod template (metadata + spec)",
+                                    badge: "required",
+                                    level: 3,
+                                    children: [
+                                        { label: "metadata", description: "Pod labels and annotations", badge: "required", level: 4 },
+                                        { label: "spec", description: "Same as Pod spec (containers, volumes, etc.)", badge: "required", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "strategy",
+                                    description: "Update strategy for pods",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        {
+                                            label: "type",
+                                            description: "RollingUpdate (default) | Recreate",
+                                            level: 4,
+                                            children: [
+                                                { label: "RollingUpdate", description: "Gradual replacement of pods", level: 5 },
+                                                { label: "Recreate", description: "Kill all pods then create new ones", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "rollingUpdate",
+                                            description: "Parameters for RollingUpdate",
+                                            level: 4,
+                                            children: [
+                                                { label: "maxUnavailable", description: "Max pods down during update (number or %)", level: 5 },
+                                                { label: "maxSurge", description: "Max extra pods during update (number or %)", level: 5 }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                { label: "revisionHistoryLimit", description: "Number of old ReplicaSets to keep (default: 10)", level: 3 },
+                                { label: "progressDeadlineSeconds", description: "Time before deployment is failed (default: 600)", level: 3 },
+                                { label: "paused", description: "Pause deployment (true/false)", level: 3 }
+                            ]
+                        },
+
+                        // SERVICE SPEC
+                        {
+                            label: "🌐 Service Spec",
+                            description: "kind: Service - Network endpoint for pods",
+                            badge: "ckad",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                {
+                                    label: "type",
+                                    description: "Service type",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        { label: "ClusterIP", description: "Internal cluster IP (default)", badge: "ckad", level: 4 },
+                                        { label: "NodePort", description: "Expose on each node's IP at static port", badge: "ckad", level: 4 },
+                                        { label: "LoadBalancer", description: "External load balancer (cloud provider)", level: 4 },
+                                        { label: "ExternalName", description: "DNS CNAME record", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "selector",
+                                    description: "Label selector for target pods",
+                                    badge: "required",
+                                    level: 3,
+                                    children: [
+                                        { label: "app: myapp", description: "Matches pods with this label", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "ports",
+                                    description: "Service port configuration",
+                                    badge: "required",
+                                    level: 3,
+                                    children: [
+                                        { label: "port", description: "Service port number", badge: "required", level: 4 },
+                                        { label: "targetPort", description: "Pod port (can be port name or number)", badge: "ckad", level: 4 },
+                                        { label: "protocol", description: "TCP (default) | UDP | SCTP", level: 4 },
+                                        { label: "name", description: "Port name (required if multiple ports)", level: 4 },
+                                        { label: "nodePort", description: "Node port (30000-32767) for NodePort type", level: 4 }
+                                    ]
+                                },
+                                { label: "clusterIP", description: "Fixed cluster IP (or 'None' for headless)", level: 3 },
+                                { label: "sessionAffinity", description: "ClientIP | None (default)", level: 3 },
+                                { label: "externalIPs", description: "List of external IPs to accept traffic on", level: 3 },
+                                { label: "loadBalancerIP", description: "Specific IP for LoadBalancer", level: 3 }
+                            ]
+                        },
+
+                        // CONFIGMAP SPEC
+                        {
+                            label: "⚙️ ConfigMap Spec",
+                            description: "kind: ConfigMap - Configuration data",
+                            badge: "ckad",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                {
+                                    label: "data",
+                                    description: "String key-value pairs",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        { label: "key1: value1", description: "Simple string values", level: 4 },
+                                        { label: "config.yaml: |", description: "Multi-line YAML content", level: 4 }
+                                    ]
+                                },
+                                { label: "binaryData", description: "Base64-encoded binary data", level: 3 },
+                                { label: "immutable", description: "Prevent updates (true/false)", level: 3 }
+                            ]
+                        },
+
+                        // SECRET SPEC
+                        {
+                            label: "🔐 Secret Spec",
+                            description: "kind: Secret - Sensitive data",
+                            badge: "ckad",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                {
+                                    label: "type",
+                                    description: "Secret type",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        { label: "Opaque", description: "Generic secret (default)", badge: "ckad", level: 4 },
+                                        { label: "kubernetes.io/service-account-token", description: "ServiceAccount token", level: 4 },
+                                        { label: "kubernetes.io/dockerconfigjson", description: "Docker registry auth", level: 4 },
+                                        { label: "kubernetes.io/tls", description: "TLS certificate", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "data",
+                                    description: "Base64-encoded key-value pairs",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        { label: "username: dXNlcm5hbWU=", description: "Base64 encoded value", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "stringData",
+                                    description: "Plain-text key-value pairs (auto-converted to base64)",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        { label: "password: mypassword", description: "Plain text (encoded on creation)", level: 4 }
+                                    ]
+                                },
+                                { label: "immutable", description: "Prevent updates (true/false)", level: 3 }
+                            ]
+                        },
+
+                        // JOB SPEC
+                        {
+                            label: "💼 Job Spec",
+                            description: "kind: Job - Run-to-completion workload",
+                            badge: "ckad",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                {
+                                    label: "template",
+                                    description: "Pod template",
+                                    badge: "required",
+                                    level: 3,
+                                    children: [
+                                        { label: "spec", description: "Pod spec (must have restartPolicy: Never or OnFailure)", badge: "required", level: 4 }
+                                    ]
+                                },
+                                { label: "completions", description: "Number of successful completions needed (default: 1)", badge: "ckad", level: 3 },
+                                { label: "parallelism", description: "Max parallel pods (default: 1)", badge: "ckad", level: 3 },
+                                { label: "backoffLimit", description: "Retry failures before marking failed (default: 6)", level: 3 },
+                                { label: "activeDeadlineSeconds", description: "Max duration for job", level: 3 },
+                                { label: "ttlSecondsAfterFinished", description: "Auto-delete completed job after seconds", level: 3 }
+                            ]
+                        },
+
+                        // CRONJOB SPEC
+                        {
+                            label: "⏰ CronJob Spec",
+                            description: "kind: CronJob - Scheduled jobs",
+                            badge: "ckad",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                { label: "schedule", description: "Cron expression (e.g., '*/5 * * * *')", badge: "required", level: 3 },
+                                {
+                                    label: "jobTemplate",
+                                    description: "Job template to create",
+                                    badge: "required",
+                                    level: 3,
+                                    children: [
+                                        { label: "spec", description: "Job spec (template, completions, etc.)", level: 4 }
+                                    ]
+                                },
+                                { label: "concurrencyPolicy", description: "Allow | Forbid | Replace (default: Allow)", badge: "ckad", level: 3 },
+                                { label: "suspend", description: "Suspend execution (true/false)", level: 3 },
+                                { label: "successfulJobsHistoryLimit", description: "Completed jobs to keep (default: 3)", level: 3 },
+                                { label: "failedJobsHistoryLimit", description: "Failed jobs to keep (default: 1)", level: 3 },
+                                { label: "startingDeadlineSeconds", description: "Deadline for starting missed jobs", level: 3 }
+                            ]
+                        },
+
+                        // PERSISTENTVOLUMECLAIM SPEC
+                        {
+                            label: "💾 PersistentVolumeClaim Spec",
+                            description: "kind: PersistentVolumeClaim - Request storage",
+                            badge: "ckad",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                {
+                                    label: "accessModes",
+                                    description: "How volume can be mounted",
+                                    badge: "required",
+                                    level: 3,
+                                    children: [
+                                        { label: "ReadWriteOnce (RWO)", description: "Single node read-write", badge: "ckad", level: 4 },
+                                        { label: "ReadOnlyMany (ROX)", description: "Multiple nodes read-only", level: 4 },
+                                        { label: "ReadWriteMany (RWX)", description: "Multiple nodes read-write", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "resources",
+                                    description: "Storage size request",
+                                    badge: "required",
+                                    level: 3,
+                                    children: [
+                                        {
+                                            label: "requests",
+                                            description: "Minimum storage needed",
+                                            level: 4,
+                                            children: [
+                                                { label: "storage", description: "Size (e.g., '1Gi', '10Gi')", badge: "required", level: 5 }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                { label: "storageClassName", description: "Storage class name (or '' for default)", badge: "ckad", level: 3 },
+                                {
+                                    label: "selector",
+                                    description: "Filter PVs by labels",
+                                    level: 3,
+                                    children: [
+                                        { label: "matchLabels", description: "Label key-value pairs", level: 4 }
+                                    ]
+                                },
+                                { label: "volumeMode", description: "Filesystem (default) | Block", level: 3 },
+                                { label: "volumeName", description: "Bind to specific PV", level: 3 }
+                            ]
+                        },
+
+                        // INGRESS SPEC
+                        {
+                            label: "🌍 Ingress Spec",
+                            description: "kind: Ingress - HTTP/HTTPS routing",
+                            badge: "ckad",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                { label: "ingressClassName", description: "Ingress controller class", badge: "ckad", level: 3 },
+                                {
+                                    label: "rules",
+                                    description: "Routing rules",
+                                    badge: "required",
+                                    level: 3,
+                                    children: [
+                                        { label: "host", description: "Hostname (e.g., 'example.com')", badge: "ckad", level: 4 },
+                                        {
+                                            label: "http",
+                                            description: "HTTP routing rules",
+                                            level: 4,
+                                            children: [
+                                                {
+                                                    label: "paths",
+                                                    description: "Path-based routing",
+                                                    level: 5,
+                                                    children: [
+                                                        { label: "path", description: "URL path (e.g., '/api')", level: 6 },
+                                                        { label: "pathType", description: "Prefix | Exact | ImplementationSpecific", badge: "ckad", level: 6 },
+                                                        {
+                                                            label: "backend",
+                                                            description: "Service to route to",
+                                                            badge: "required",
+                                                            level: 6,
+                                                            children: [
+                                                                {
+                                                                    label: "service",
+                                                                    description: "Service details",
+                                                                    level: 7,
+                                                                    children: [
+                                                                        { label: "name", description: "Service name", level: 8 },
+                                                                        { label: "port.number", description: "Service port", level: 8 }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    label: "tls",
+                                    description: "TLS/HTTPS configuration",
+                                    level: 3,
+                                    children: [
+                                        { label: "hosts", description: "Hostnames for this cert", level: 4 },
+                                        { label: "secretName", description: "Secret with tls.crt and tls.key", level: 4 }
+                                    ]
+                                },
+                                { label: "defaultBackend", description: "Default service for unmatched requests", level: 3 }
+                            ]
+                        },
+
+                        // NETWORKPOLICY SPEC
+                        {
+                            label: "🔒 NetworkPolicy Spec",
+                            description: "kind: NetworkPolicy - Network isolation",
+                            badge: "ckad",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                {
+                                    label: "podSelector",
+                                    description: "Pods this policy applies to",
+                                    badge: "required",
+                                    level: 3,
+                                    children: [
+                                        { label: "matchLabels", description: "Select pods by labels", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "policyTypes",
+                                    description: "Types of policies to apply",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        { label: "Ingress", description: "Control incoming traffic", level: 4 },
+                                        { label: "Egress", description: "Control outgoing traffic", level: 4 }
+                                    ]
+                                },
+                                {
+                                    label: "ingress",
+                                    description: "Allowed incoming traffic",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        {
+                                            label: "from",
+                                            description: "Traffic sources",
+                                            level: 4,
+                                            children: [
+                                                { label: "podSelector", description: "Select pods by labels", level: 5 },
+                                                { label: "namespaceSelector", description: "Select namespaces by labels", level: 5 },
+                                                { label: "ipBlock", description: "CIDR blocks (e.g., 192.168.1.0/24)", level: 5 }
+                                            ]
+                                        },
+                                        {
+                                            label: "ports",
+                                            description: "Allowed ports/protocols",
+                                            level: 4,
+                                            children: [
+                                                { label: "protocol", description: "TCP | UDP | SCTP", level: 5 },
+                                                { label: "port", description: "Port number", level: 5 }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    label: "egress",
+                                    description: "Allowed outgoing traffic",
+                                    badge: "ckad",
+                                    level: 3,
+                                    children: [
+                                        {
+                                            label: "to",
+                                            description: "Traffic destinations",
+                                            level: 4,
+                                            children: [
+                                                { label: "podSelector", description: "Select pods by labels", level: 5 },
+                                                { label: "namespaceSelector", description: "Select namespaces by labels", level: 5 },
+                                                { label: "ipBlock", description: "CIDR blocks", level: 5 }
+                                            ]
+                                        },
+                                        { label: "ports", description: "Allowed ports/protocols", level: 4 }
+                                    ]
+                                }
+                            ]
+                        },
+
+                        // SERVICEACCOUNT SPEC
+                        {
+                            label: "👤 ServiceAccount Spec",
+                            description: "kind: ServiceAccount - Pod identity",
+                            badge: "ckad",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                { label: "automountServiceAccountToken", description: "Auto-mount token in pods (default: true)", level: 3 },
+                                { label: "imagePullSecrets", description: "Secrets for pulling images", level: 3 },
+                                { label: "secrets", description: "Additional secrets to mount", level: 3 }
+                            ]
+                        },
+
+                        // STATEFULSET SPEC
+                        {
+                            label: "📊 StatefulSet Spec",
+                            description: "kind: StatefulSet - Stateful applications",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                { label: "serviceName", description: "Headless service name (required)", badge: "required", level: 3 },
+                                { label: "replicas", description: "Number of pods", level: 3 },
+                                { label: "selector", description: "Label selector (same as Deployment)", badge: "required", level: 3 },
+                                { label: "template", description: "Pod template (same as Deployment)", badge: "required", level: 3 },
+                                {
+                                    label: "volumeClaimTemplates",
+                                    description: "PVC templates for each pod",
+                                    level: 3,
+                                    children: [
+                                        { label: "metadata", description: "PVC metadata", level: 4 },
+                                        { label: "spec", description: "PVC spec (accessModes, resources)", level: 4 }
+                                    ]
+                                },
+                                { label: "podManagementPolicy", description: "OrderedReady (default) | Parallel", level: 3 },
+                                {
+                                    label: "updateStrategy",
+                                    description: "Update strategy",
+                                    level: 3,
+                                    children: [
+                                        { label: "type", description: "RollingUpdate (default) | OnDelete", level: 4 }
+                                    ]
+                                }
+                            ]
+                        },
+
+                        // DAEMONSET SPEC
+                        {
+                            label: "👹 DaemonSet Spec",
+                            description: "kind: DaemonSet - One pod per node",
+                            level: 2,
+                            className: "kind-section",
+                            children: [
+                                { label: "selector", description: "Label selector", badge: "required", level: 3 },
+                                { label: "template", description: "Pod template", badge: "required", level: 3 },
+                                {
+                                    label: "updateStrategy",
+                                    description: "Update strategy",
+                                    level: 3,
+                                    children: [
+                                        { label: "type", description: "RollingUpdate (default) | OnDelete", level: 4 }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    label: "status",
+                    description: "Actual state (read-only, managed by K8s)",
+                    level: 1,
+                    children: [
+                        { label: "Pod status", description: "phase, conditions, podIP, containerStatuses", level: 2 },
+                        { label: "Deployment status", description: "replicas, updatedReplicas, availableReplicas, conditions", level: 2 },
+                        { label: "Service status", description: "loadBalancer.ingress", level: 2 }
+                    ]
+                }
+            ]
+        };
+
+        let allNodes = [];
+
+        function createTreeNode(data, parentElement, level = 0) {
+            const nodeDiv = document.createElement('div');
+            nodeDiv.className = `tree-node level-${level}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = `node-content ${data.className || ''}`;
+            
+            const hasChildren = data.children && data.children.length > 0;
+            
+            // Add has-children class for horizontal view indicator
+            if (hasChildren) {
+                contentDiv.classList.add('has-children');
+            }
+            
+            const toggle = document.createElement('span');
+            toggle.className = 'toggle';
+            toggle.textContent = hasChildren ? '▶' : '•';
+            
+            const label = document.createElement('span');
+            label.className = 'node-label';
+            label.textContent = data.label;
+            
+            const description = document.createElement('span');
+            description.className = 'node-description';
+            description.textContent = data.description ? ` - ${data.description}` : '';
+            
+            contentDiv.appendChild(toggle);
+            contentDiv.appendChild(label);
+            contentDiv.appendChild(description);
+            
+            if (data.badge) {
+                const badge = document.createElement('span');
+                badge.className = `badge badge-${data.badge}`;
+                badge.textContent = data.badge.toUpperCase();
+                contentDiv.appendChild(badge);
+            }
+            
+            // Add info icon if node has K8s documentation
+            if (data.k8sDocs) {
+                const infoIcon = document.createElement('span');
+                infoIcon.className = 'info-icon';
+                infoIcon.textContent = 'ℹ';
+                infoIcon.title = 'Click to see Kubernetes documentation and examples';
+                infoIcon.onclick = (e) => {
+                    e.stopPropagation();
+                    showNodeDetails(data);
+                };
+                contentDiv.appendChild(infoIcon);
+            }
+            
+            nodeDiv.appendChild(contentDiv);
+            
+            if (hasChildren) {
+                const childrenDiv = document.createElement('div');
+                childrenDiv.className = 'children';
+                
+                data.children.forEach(child => {
+                    createTreeNode(child, childrenDiv, level + 1);
+                });
+                
+                nodeDiv.appendChild(childrenDiv);
+                
+                contentDiv.addEventListener('click', (e) => {
+                    // Don't toggle if clicking on info icon
+                    if (e.target.classList.contains('info-icon')) return;
+                    
+                    const isExpanding = !childrenDiv.classList.contains('expanded');
+                    childrenDiv.classList.toggle('expanded');
+                    toggle.textContent = childrenDiv.classList.contains('expanded') ? '▼' : '▶';
+                    
+                    // Update has-children class for horizontal view indicator
+                    if (childrenDiv.classList.contains('expanded')) {
+                        contentDiv.classList.add('expanded');
+                    } else {
+                        contentDiv.classList.remove('expanded');
+                    }
+                    
+                    // Scroll into view in horizontal mode if expanding
+                    if (isExpanding) {
+                        const treeContainer = document.getElementById('tree');
+                        if (treeContainer.classList.contains('horizontal')) {
+                            setTimeout(() => {
+                                childrenDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+                            }, 100);
+                        }
+                    }
+                });
+            }
+            
+            parentElement.appendChild(nodeDiv);
+            allNodes.push({ element: nodeDiv, data: data });
+        }
+
+        function expandAll() {
+            document.querySelectorAll('.children').forEach(el => {
+                el.classList.add('expanded');
+            });
+            document.querySelectorAll('.toggle').forEach(el => {
+                if (el.textContent === '▶') el.textContent = '▼';
+            });
+            // Update has-children indicators
+            document.querySelectorAll('.node-content.has-children').forEach(el => {
+                el.classList.add('expanded');
+            });
+        }
+
+        function collapseAll() {
+            document.querySelectorAll('.children').forEach(el => {
+                el.classList.remove('expanded');
+            });
+            document.querySelectorAll('.toggle').forEach(el => {
+                if (el.textContent === '▼') el.textContent = '▶';
+            });
+            // Update has-children indicators
+            document.querySelectorAll('.node-content.has-children').forEach(el => {
+                el.classList.remove('expanded');
+            });
+        }
+
+        function switchView(viewType) {
+            const treeContainer = document.getElementById('tree');
+            const scrollHint = document.getElementById('horizontalScrollHint');
+            
+            // Toggle classes
+            if (viewType === 'horizontal') {
+                treeContainer.classList.remove('vertical');
+                treeContainer.classList.add('horizontal');
+                document.getElementById('horizontalView').classList.add('active');
+                document.getElementById('verticalView').classList.remove('active');
+                
+                // Show scroll hint for horizontal view
+                scrollHint.style.display = 'block';
+                scrollHint.style.animation = 'fadeInOut 4s ease-in-out';
+                
+                // Hide hint after animation
+                setTimeout(() => {
+                    scrollHint.style.display = 'none';
+                }, 4000);
+            } else {
+                treeContainer.classList.remove('horizontal');
+                treeContainer.classList.add('vertical');
+                document.getElementById('verticalView').classList.add('active');
+                document.getElementById('horizontalView').classList.remove('active');
+                
+                // Hide scroll hint for vertical view
+                scrollHint.style.display = 'none';
+            }
+
+            // Save preference
+            localStorage.setItem('k8s-view-preference', viewType);
+        }
+
+        let searchResults = [];
+        let currentSearchIndex = -1;
+
+        function searchTree(query) {
+            const lowerQuery = query.toLowerCase();
+            searchResults = [];
+            
+            // Clear previous highlights
+            allNodes.forEach(({ element }) => {
+                element.style.backgroundColor = '';
+                element.classList.remove('search-current');
+            });
+
+            // If empty query, hide search info and return
+            if (!query || query.length === 0) {
+                document.getElementById('searchResultsInfo').classList.remove('visible');
+                document.getElementById('searchNavButtons').classList.remove('visible');
+                return;
+            }
+            
+            // Determine if dark mode is active
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            
+            // Find matches
+            allNodes.forEach(({ element, data }) => {
+                const matches = 
+                    data.label.toLowerCase().includes(lowerQuery) ||
+                    (data.description && data.description.toLowerCase().includes(lowerQuery));
+                
+                if (matches) {
+                    // Use appropriate color based on theme
+                    element.style.backgroundColor = isDarkMode ? 'rgba(255, 193, 7, 0.15)' : '#fff3cd';
+                    searchResults.push(element);
+                    
+                    // Expand parent nodes
+                    let parent = element.parentElement;
+                    while (parent && parent.classList) {
+                        if (parent.classList.contains('children')) {
+                            parent.classList.add('expanded');
+                            const toggle = parent.previousElementSibling?.querySelector('.toggle');
+                            if (toggle && toggle.textContent === '▶') {
+                                toggle.textContent = '▼';
+                            }
+                        }
+                        parent = parent.parentElement;
+                    }
+                }
+            });
+
+            // Update search results info
+            const resultsInfo = document.getElementById('searchResultsInfo');
+            const navButtons = document.getElementById('searchNavButtons');
+            
+            if (searchResults.length > 0) {
+                resultsInfo.textContent = `Found ${searchResults.length} result${searchResults.length > 1 ? 's' : ''}`;
+                resultsInfo.classList.add('visible');
+                
+                if (searchResults.length > 1) {
+                    navButtons.classList.add('visible');
+                }
+                
+                // Navigate to first result
+                currentSearchIndex = 0;
+                highlightCurrentResult();
+            } else {
+                resultsInfo.textContent = 'No results found';
+                resultsInfo.classList.add('visible');
+                navButtons.classList.remove('visible');
+            }
+        }
+
+        function highlightCurrentResult() {
+            if (searchResults.length === 0 || currentSearchIndex < 0) return;
+            
+            // Remove previous current highlight
+            searchResults.forEach(el => {
+                el.classList.remove('search-current');
+                // Reset to default search highlight
+                const isDarkMode = document.body.classList.contains('dark-mode');
+                el.style.backgroundColor = isDarkMode ? 'rgba(255, 193, 7, 0.15)' : '#fff3cd';
+            });
+            
+            // Highlight current result
+            const currentElement = searchResults[currentSearchIndex];
+            currentElement.classList.add('search-current');
+            
+            // Use appropriate highlight color based on theme
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            currentElement.style.backgroundColor = isDarkMode ? 'rgba(255, 193, 7, 0.3)' : '#ffd700';
+            
+            // Scroll to current result with offset for fixed header
+            const elementPosition = currentElement.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - 200;
+            
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: 'smooth'
+            });
+            
+            // Update navigation buttons
+            document.getElementById('prevResult').disabled = currentSearchIndex === 0;
+            document.getElementById('nextResult').disabled = currentSearchIndex === searchResults.length - 1;
+            
+            // Update results info
+            document.getElementById('searchResultsInfo').textContent = 
+                `Result ${currentSearchIndex + 1} of ${searchResults.length}`;
+        }
+
+        function navigateSearchResults(direction) {
+            if (searchResults.length === 0) return;
+            
+            if (direction === 'next' && currentSearchIndex < searchResults.length - 1) {
+                currentSearchIndex++;
+                highlightCurrentResult();
+            } else if (direction === 'prev' && currentSearchIndex > 0) {
+                currentSearchIndex--;
+                highlightCurrentResult();
+            }
+        }
+
+        function jumpToResource(resourceName) {
+            // Search for the resource
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = resourceName;
+            searchTree(resourceName);
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('k8s-dark-mode', isDark);
+            
+            // Update button text
+            const btn = document.querySelector('.dark-mode-toggle');
+            btn.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+            
+            // Refresh search highlights if there are active search results
+            if (searchResults.length > 0) {
+                const currentQuery = document.getElementById('searchInput').value;
+                if (currentQuery) {
+                    // Re-apply highlights with new theme colors
+                    searchResults.forEach((el, index) => {
+                        if (index === currentSearchIndex) {
+                            el.style.backgroundColor = isDark ? 'rgba(255, 193, 7, 0.3)' : '#ffd700';
+                        } else {
+                            el.style.backgroundColor = isDark ? 'rgba(255, 193, 7, 0.15)' : '#fff3cd';
+                        }
+                    });
+                }
+            }
+        }
+
+        function filterByCert(certType) {
+            // Update active button state
+            document.querySelectorAll('.cert-filter button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (certType === 'all') {
+                document.getElementById('filterAll').classList.add('active');
+            } else if (certType === 'ckad') {
+                document.getElementById('filterCKAD').classList.add('active');
+            } else if (certType === 'cka') {
+                document.getElementById('filterCKA').classList.add('active');
+            } else if (certType === 'cks') {
+                document.getElementById('filterCKS').classList.add('active');
+            }
+            
+            // Save preference
+            localStorage.setItem('k8s-cert-filter', certType);
+            
+            // Filter nodes
+            if (certType === 'all') {
+                // Show all nodes
+                allNodes.forEach(({ element }) => {
+                    element.style.display = '';
+                });
+            } else {
+                // First pass: identify nodes that should be visible
+                const visibleNodes = new Set();
+                
+                allNodes.forEach(({ element, data }) => {
+                    const hasBadge = data.badge === certType;
+                    const hasRelevantChild = hasChildWithBadge(data, certType);
+                    const isRoot = data.level === 0;
+                    
+                    if (hasBadge || hasRelevantChild || isRoot) {
+                        visibleNodes.add(element);
+                        
+                        // If this node has the badge, mark all its descendants as visible
+                        if (hasBadge) {
+                            markAllDescendantsVisible(element, visibleNodes);
+                        }
+                    }
+                });
+                
+                // Second pass: show/hide based on visibility set
+                allNodes.forEach(({ element }) => {
+                    if (visibleNodes.has(element)) {
+                        element.style.display = '';
+                    } else {
+                        element.style.display = 'none';
+                    }
+                });
+            }
+        }
+
+        function markAllDescendantsVisible(parentElement, visibleSet) {
+            // Find the children container
+            const childrenContainer = parentElement.querySelector(':scope > .children');
+            if (!childrenContainer) return;
+            
+            // Mark all child nodes as visible
+            const childNodes = childrenContainer.querySelectorAll(':scope > .tree-node');
+            childNodes.forEach(childNode => {
+                visibleSet.add(childNode);
+                // Recursively mark their descendants
+                markAllDescendantsVisible(childNode, visibleSet);
+            });
+        }
+
+        function hasChildWithBadge(node, badgeType) {
+            if (!node.children) return false;
+            
+            for (let child of node.children) {
+                if (child.badge === badgeType) return true;
+                if (hasChildWithBadge(child, badgeType)) return true;
+            }
+            return false;
+        }
+
+        function toggleShortcuts() {
+            const panel = document.getElementById('shortcutsInfo');
+            panel.classList.toggle('visible');
+        }
+
+        function showNodeDetails(nodeData) {
+            const modal = document.getElementById('nodeDetailsModal');
+            const modalIcon = document.getElementById('modalIcon');
+            const modalTitle = document.getElementById('modalTitleText');
+            const modalDescription = document.getElementById('modalDescription');
+            const modalCode = document.getElementById('modalCode');
+            const modalLink = document.getElementById('modalLink');
+            
+            // Set content
+            modalIcon.textContent = nodeData.icon || '📘';
+            modalTitle.textContent = nodeData.label;
+            modalDescription.textContent = nodeData.k8sDocs?.description || nodeData.description || 'No description available.';
+            
+            if (nodeData.k8sDocs?.example) {
+                document.getElementById('codeSection').style.display = 'block';
+                modalCode.textContent = nodeData.k8sDocs.example;
+            } else {
+                document.getElementById('codeSection').style.display = 'none';
+            }
+            
+            if (nodeData.k8sDocs?.link) {
+                document.getElementById('linkSection').style.display = 'block';
+                modalLink.href = nodeData.k8sDocs.link;
+            } else {
+                document.getElementById('linkSection').style.display = 'none';
+            }
+            
+            // Show modal
+            modal.classList.add('visible');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeNodeDetails() {
+            const modal = document.getElementById('nodeDetailsModal');
+            modal.classList.remove('visible');
+            document.body.style.overflow = '';
+        }
+
+        function copyCode() {
+            const code = document.getElementById('modalCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = document.querySelector('.copy-code-btn');
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', (e) => {
+            const modal = document.getElementById('nodeDetailsModal');
+            if (e.target === modal) {
+                closeNodeDetails();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeNodeDetails();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ignore if typing in input field (except for /)
+            if (document.activeElement.tagName === 'INPUT' && e.key !== '/') {
+                return;
+            }
+
+            switch(e.key.toLowerCase()) {
+                case 'e':
+                    e.preventDefault();
+                    expandAll();
+                    break;
+                case 'c':
+                    e.preventDefault();
+                    collapseAll();
+                    break;
+                case 'v':
+                    e.preventDefault();
+                    const currentView = document.getElementById('verticalView').classList.contains('active') ? 'horizontal' : 'vertical';
+                    switchView(currentView);
+                    break;
+                case 'd':
+                    e.preventDefault();
+                    toggleDarkMode();
+                    break;
+                case '/':
+                    e.preventDefault();
+                    document.getElementById('searchInput').focus();
+                    break;
+                case '?':
+                    e.preventDefault();
+                    toggleShortcuts();
+                    break;
+                case '1':
+                    e.preventDefault();
+                    filterByCert('all');
+                    break;
+                case '2':
+                    e.preventDefault();
+                    filterByCert('ckad');
+                    break;
+                case '3':
+                    e.preventDefault();
+                    filterByCert('cka');
+                    break;
+                case '4':
+                    e.preventDefault();
+                    filterByCert('cks');
+                    break;
+                case 'escape':
+                    document.getElementById('shortcutsInfo').classList.remove('visible');
+                    break;
+            }
+        });
+
+        /* Additional CSS for search current highlight */
+        const style = document.createElement('style');
+        style.textContent = `
+            .search-current {
+                animation: pulse 1s ease-in-out;
+            }
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.02); }
+            }
+            
+            /* Dark mode search highlighting */
+            body.dark-mode .tree-node {
+                background-color: transparent;
+            }
+            
+            body.dark-mode .tree-node[style*="background-color: rgb(255, 243, 205)"],
+            body.dark-mode .tree-node[style*="background-color:#fff3cd"] {
+                background-color: rgba(255, 193, 7, 0.15) !important;
+                border-left: 3px solid #ffc107;
+                padding-left: 5px;
+            }
+            
+            body.dark-mode .tree-node.search-current,
+            body.dark-mode .tree-node[style*="background-color: rgb(255, 215, 0)"],
+            body.dark-mode .tree-node[style*="background-color:#ffd700"] {
+                background-color: rgba(255, 193, 7, 0.3) !important;
+                border-left: 4px solid #ffc107;
+                padding-left: 5px;
+                box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.2);
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize tree
+        const treeContainer = document.getElementById('tree');
+        treeContainer.classList.add('vertical'); // Default to vertical view
+        createTreeNode(k8sStructure, treeContainer);
+
+        // Search functionality with debounce
+        const searchInput = document.getElementById('searchInput');
+        let searchTimeout;
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                searchTree(e.target.value);
+            }, 300);
+        });
+
+        // Allow Enter to navigate to next result
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && searchResults.length > 0) {
+                e.preventDefault();
+                navigateSearchResults('next');
+            }
+        });
+
+        // Expand first level by default
+        document.querySelectorAll('.level-0 > .children').forEach(el => {
+            el.classList.add('expanded');
+        });
+        document.querySelectorAll('.level-0 .toggle').forEach(el => {
+            if (el.textContent === '▶') el.textContent = '▼';
+        });
+        // Update has-children indicators for expanded nodes
+        document.querySelectorAll('.level-0 > .node-content.has-children').forEach(el => {
+            el.classList.add('expanded');
+        });
+
+        // Load saved preferences
+        const savedView = localStorage.getItem('k8s-view-preference');
+        if (savedView === 'horizontal') {
+            switchView('horizontal');
+        }
+
+        const savedDarkMode = localStorage.getItem('k8s-dark-mode');
+        if (savedDarkMode === 'true') {
+            toggleDarkMode();
+        }
+
+        const savedCertFilter = localStorage.getItem('k8s-cert-filter');
+        if (savedCertFilter && savedCertFilter !== 'all') {
+            filterByCert(savedCertFilter);
+        }
+
+        // Close shortcuts panel when clicking outside
+        document.addEventListener('click', (e) => {
+            const shortcutsPanel = document.getElementById('shortcutsInfo');
+            const shortcutsBtn = document.querySelector('.shortcuts-toggle');
+            if (shortcutsPanel.classList.contains('visible') && 
+                !shortcutsPanel.contains(e.target) && 
+                !shortcutsBtn.contains(e.target)) {
+                shortcutsPanel.classList.remove('visible');
+            }
+        });
+    </script>
+</body>
+</html>
